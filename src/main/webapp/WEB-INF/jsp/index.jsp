@@ -88,7 +88,7 @@
                         <i class="fas fa-store text-white text-lg"></i>
                     </div>
                     <h1 class="text-2xl font-bold bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
-                        Gestion Stocks Pro
+                        Marketplace
                     </h1>
                 </div>
                 <div class="flex items-center gap-3 animate-fade-in">

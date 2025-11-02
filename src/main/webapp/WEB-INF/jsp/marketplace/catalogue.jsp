@@ -3,19 +3,23 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <div class="bg-gray-100 h-[500px] p-2">
+
     <!-- Barre de recherche -->
     <div class="mb-6 flex justify-center">
-        <form action="/marketplace/catalogue" method="get" class="flex gap-2">
-            <input type="hidden" name="page" value="catalogue" />
-            <input type="text" name="q" placeholder="Rechercher un produit..."
+        <form action="" method="get" class="flex gap-2">
+            <input type="hidden" name="page" value="marketplace/catalogue" />
+            <input type="text" 
+                name="q" 
+                placeholder="Rechercher un produit..."
                 value="${param.q}" 
                 class="px-4 py-2 rounded-md border w-[600px] focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+            <button type="submit" 
+                class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
                 Rechercher
             </button>
         </form>
-        
     </div>
+
 
 
     <!-- Message d'erreur si aucun produit -->
@@ -40,12 +44,17 @@
                     <p class="text-blue-600 font-bold mb-2">
                         <fmt:formatNumber value="${produit.prixVente}" type="currency" currencySymbol=" FCFA"/>
                     </p>
-                    <div class="flex justify-between">
-                        <a href="#" 
-                            class="px-4 py-2 bg-yellow-500 text-white rounded-md hover:bg-yellow-600 transition">
-                            + Panier
-                        </a>
-                        <a href="?page=details&id=${produit.id}" 
+                    <div class="flex justify-between gap-2 ">
+                        <form action="/marketplace/index?page=marketplace/panier/ajouter" method="post" class="inline">
+                            <input type="hidden" name="produitId" value="${produit.id}">
+                            <button type="submit" 
+                                class="px-4 py-2 bg-yellow-500 text-white rounded-md hover:bg-yellow-600 transition">
+                                + Panier
+                            </button>
+                        </form>
+                        
+                        
+                        <a href="/marketplace/index?page=details&produitId=${produit.id}" 
                             class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition">
                             Voir détails
                         </a>
@@ -56,3 +65,23 @@
         </c:forEach>
     </div>
 </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

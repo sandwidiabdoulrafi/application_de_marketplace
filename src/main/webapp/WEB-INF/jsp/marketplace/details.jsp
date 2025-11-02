@@ -2,7 +2,15 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
-<div class="bg-gray-100 h-[500px]  p-6 flex justify-center">
+<div class="bg-gray-100 h-[500px]  p-6 flex justify-center items-center flex-col">
+
+    <div class="flex start w-full">
+        <button type="button" onclick="history.back()" 
+            class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition">
+            ← Retour
+        </button>
+    </div>
+
     <c:if test="${produit != null}">
         <div class="bg-white rounded-lg shadow-lg max-w-4xl w-full flex flex-col md:flex-row gap-6 p-6">
             <!-- Image du produit -->
@@ -30,7 +38,7 @@
 
                 <!-- Bouton Ajouter au panier -->
                 <div class="mt-4">
-                    <form action="/marketplace/panier/ajouter" method="post" class="flex gap-2">
+                    <form action="/marketplace/index?page=marketplace/panier/ajouter" method="post" class="flex gap-2">
                         <input type="hidden" name="produitId" value="${produit.id}" />
                         <input type="number" name="quantite" value="1" min="1" max="${produit.quantite}" 
                             class="w-20 px-2 py-1 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">

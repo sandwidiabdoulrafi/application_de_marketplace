@@ -111,7 +111,7 @@
         <div class="flex items-end gap-2">
             <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-3 rounded-lg font-medium transition-all duration-200 hover:shadow-md flex items-center gap-2">
                 <i class="fas fa-search"></i>
-                Filtrer
+                Rechercher
             </button>
             <a href="?page=produits/liste" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-3 rounded-lg font-medium transition-all duration-200 hover:shadow-md flex items-center gap-2">
                 <i class="fas fa-times"></i>

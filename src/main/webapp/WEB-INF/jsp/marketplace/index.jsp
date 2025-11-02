@@ -123,35 +123,20 @@
                             <i class="fas fa-store text-white text-lg"></i>
                         </div>
                         <h1 class="text-xl md:text-2xl font-bold bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
-                            Marketplace Pro
+                            Marketplace
                         </h1>
                     </div>
                 </div>
                 
-                <!-- Barre de recherche centrée (cachée sur mobile) -->
-                <div class="hidden lg:flex flex-1 max-w-xl mx-8">
-                    <div class="relative w-full">
-                        <input 
-                            type="text" 
-                            placeholder="Rechercher un produit..." 
-                            class="w-full px-4 py-2 pl-10 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white/20 transition-all"
-                        >
-                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-300"></i>
-                    </div>
-                </div>
+                
                 
                 <!-- Actions utilisateur -->
                 <div class="flex items-center gap-3">
-                    <!-- Notifications -->
-                    <button class="relative w-10 h-10 flex items-center justify-center hover:bg-white/10 rounded-lg transition-colors group">
-                        <i class="fas fa-bell text-lg group-hover:scale-110 transition-transform"></i>
-                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-                    </button>
+                   
                     
                     <!-- Panier -->
                     <a href="?page=marketplace/panier" class="relative w-10 h-10 flex items-center justify-center hover:bg-white/10 rounded-lg transition-colors group">
                         <i class="fas fa-shopping-cart text-lg group-hover:scale-110 transition-transform"></i>
-                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-xs flex items-center justify-center font-bold">3</span>
                     </a>
                     
                     <!-- Profil utilisateur -->
@@ -159,21 +144,21 @@
                         <div class="w-8 h-8 bg-gradient-to-r from-green-400 to-blue-500 rounded-full flex items-center justify-center">
                             <i class="fas fa-user text-white text-sm"></i>
                         </div>
-                        <span class="font-medium hidden md:inline">Utilisateur</span>
+                    
+                        <c:choose>
+                            <c:when test="${not empty sessionScope.utilisateurConnecte}">
+                                <span class="font-medium hidden md:inline">
+                                    ${sessionScope.utilisateurConnecte.nom}
+                                </span>
+                            </c:when>
+                            <c:otherwise>
+                                <a href="/login" class="text-sm text-gray-200 hover:underline">Se connecter</a>
+                            </c:otherwise>
+                        </c:choose>
+                    
                         <i class="fas fa-chevron-down text-xs"></i>
                     </div>
-                </div>
-            </div>
-            
-            <!-- Barre de recherche mobile -->
-            <div class="lg:hidden px-4 pb-3">
-                <div class="relative">
-                    <input 
-                        type="text" 
-                        placeholder="Rechercher..." 
-                        class="w-full px-4 py-2 pl-10 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                    >
-                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-300"></i>
+                    
                 </div>
             </div>
         </header>
@@ -202,24 +187,23 @@
                     <!-- Menu items -->
                     <div class="space-y-2">
                         
-                        <a href="?page=marketplace/catalogue" class="nav-item ${param.page == 'marketplace/catalogue' ? 'active' : ''} group relative py-3 px-4 rounded-xl flex items-center gap-3 hover:bg-gradient-to-r hover:from-blue-600/20 hover:to-purple-600/20 transition-all duration-300 hover:transform hover:scale-105">
+                        <a href="/marketplace/index?page=marketplace/catalogue" class="nav-item ${param.page == 'marketplace/catalogue' ? 'active' : ''} group relative py-3 px-4 rounded-xl flex items-center gap-3 hover:bg-gradient-to-r hover:from-blue-600/20 hover:to-purple-600/20 transition-all duration-300 hover:transform hover:scale-105">
                             <div class="w-10 h-10 bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-md group-hover:shadow-indigo-500/25 transition-shadow duration-300">
                                 <i class="fas fa-th-large text-white"></i>
                             </div>
                             <span class="font-medium group-hover:text-indigo-300 transition-colors duration-300">Catalogue</span>
                         </a>
                         
-                        <a href="?page=marketplace/panier" class="nav-item ${param.page == 'marketplace/panier' ? 'active' : ''} group relative py-3 px-4 rounded-xl flex items-center gap-3 hover:bg-gradient-to-r hover:from-green-600/20 hover:to-emerald-600/20 transition-all duration-300 hover:transform hover:scale-105">
+                        <a href="/marketplace/index?page=marketplace/panier" class="nav-item ${param.page == 'marketplace/panier' ? 'active' : ''} group relative py-3 px-4 rounded-xl flex items-center gap-3 hover:bg-gradient-to-r hover:from-green-600/20 hover:to-emerald-600/20 transition-all duration-300 hover:transform hover:scale-105">
                             <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-md group-hover:shadow-green-500/25 transition-shadow duration-300 relative">
                                 <i class="fas fa-shopping-cart text-white"></i>
-                                <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-xs flex items-center justify-center font-bold">3</span>
                             </div>
                             <span class="font-medium group-hover:text-green-300 transition-colors duration-300">Mon Panier</span>
                         </a>
                         
                         
                         
-                        <a href="?page=commandes" class="nav-item ${param.page == 'commandes' ? 'active' : ''} group relative py-3 px-4 rounded-xl flex items-center gap-3 hover:bg-gradient-to-r hover:from-orange-600/20 hover:to-red-600/20 transition-all duration-300 hover:transform hover:scale-105">
+                        <a href="/marketplace/index?page=marketplace/commandes" class="nav-item ${param.page == 'commandes' ? 'active' : ''} group relative py-3 px-4 rounded-xl flex items-center gap-3 hover:bg-gradient-to-r hover:from-orange-600/20 hover:to-red-600/20 transition-all duration-300 hover:transform hover:scale-105">
                             <div class="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-600 rounded-lg flex items-center justify-center shadow-md group-hover:shadow-orange-500/25 transition-shadow duration-300">
                                 <i class="fas fa-box text-white"></i>
                             </div>
@@ -252,17 +236,29 @@
                     <div class="animate-fade-in">
                         <c:choose>
                             <c:when test="${param.page == 'marketplace/panier'}">
-                                <c:import url="/marketplace/panier" />
+                                <jsp:include page="/WEB-INF/jsp/marketplace/panier.jsp" />
                             </c:when>
+
                             <c:when test="${param.page == 'details'}">
-                                <c:import url="/marketplace/produit/details?id=${param.id}" />
+                                <jsp:include page="/WEB-INF/jsp/marketplace/details.jsp" />
+                            </c:when>
+
+                            <c:when test="${param.page == 'marketplace/commandes/details'}">
+                                <jsp:include page="/WEB-INF/jsp/marketplace/commande-details.jsp" />
+                            </c:when>
+
+
+                            <c:when test="${param.page == 'marketplace/commandes'}">
+                                <c:import url="/WEB-INF/jsp/marketplace/commandes.jsp" />
                             </c:when>
                             <c:when test="${param.page == 'profil'}">
-                                <c:import url="/profil"/>
+                                <jsp:include page="/WEB-INF/jsp/marketplace/profil.jsp" />
                             </c:when>
-                            <c:when test="${param.page == 'catalogue'}">
-                                <c:import url="/marketplace/catalogue${param.q != null ? '?q=' + param.q : ''}" />
+
+                            <c:when test="${param.page == 'marketplace/catalogue'}">
+                                <jsp:include page="/WEB-INF/jsp/marketplace/catalogue.jsp" />
                             </c:when>
+
                             <c:otherwise>
                                 <c:import url="/marketplace/catalogue"/>
                             </c:otherwise>
