@@ -155,8 +155,6 @@
                                 <a href="/login" class="text-sm text-gray-200 hover:underline">Se connecter</a>
                             </c:otherwise>
                         </c:choose>
-                    
-                        <i class="fas fa-chevron-down text-xs"></i>
                     </div>
                     
                 </div>

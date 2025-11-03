@@ -96,7 +96,18 @@
                         <div class="w-8 h-8 bg-gradient-to-r from-green-400 to-blue-500 rounded-full flex items-center justify-center">
                             <i class="fas fa-user text-white text-sm"></i>
                         </div>
-                        <span class="font-medium">Vendeur</span>
+
+                        <c:choose>
+                            <c:when test="${not empty sessionScope.utilisateurConnecte}">
+                                <span class="font-medium hidden md:inline">
+                                    ${sessionScope.utilisateurConnecte.nom}
+                                </span>
+                            </c:when>
+                            <c:otherwise>
+                                <a href="/login" class="text-sm text-gray-200 hover:underline">Se connecter</a>
+                            </c:otherwise>
+                        </c:choose>
+                        
                     </div>
                 </div>
             </div>
@@ -147,13 +158,19 @@
                             <span class="font-medium group-hover:text-red-300 transition-colors duration-300">Alertes Stock</span>
                             <i class="fas fa-chevron-right ml-auto text-gray-400 group-hover:text-red-300 group-hover:translate-x-1 transition-all duration-300"></i>
                         </a>
+
+                        <a href="?page=produits/profil" class="nav-item ${param.page == 'profil' ? 'active' : ''}  mt-8 relative py-3 px-4 rounded-xl flex items-center gap-3 hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 transition-all duration-300 hover:transform hover:scale-105">
+                            <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg flex items-center justify-center shadow-md group-hover:shadow-purple-500/25 transition-shadow duration-300">
+                                <i class="fas fa-user text-white"></i>
+                            </div>
+                            <span class="font-medium group-hover:text-purple-300 transition-colors duration-300">Mon Profil</span>
+                        </a> 
                         
                     </div>
                     
                 </div>
             </nav>
             
-
             <!-- Zone de contenu principale - OUTLET DYNAMIQUE -->
             <main class="flex-1 overflow-auto p-6 animate-fade-in">
                 <c:choose>
@@ -161,20 +178,22 @@
                         <c:import url="/produits/ajouter" />
                     </c:when>
                     <c:when test="${param.page == 'produits/modifier'}">
-                        <c:import url="/produits/modifier" />
+                        <c:import url="/produits/modifier/${param.id}" />
                     </c:when>
                     <c:when test="${param.page == 'produits/details'}">
-                        <c:import url="/produits/details" />
+                        <c:import url="/produits/details/${param.id}" />
                     </c:when>
                     <c:when test="${param.page == 'produits/alerte'}">
                         <c:import url="/produits/alerte"/>
                     </c:when>
+                    <c:when test="${param.page == 'produits/profil'}">
+                        <c:import url="/WEB-INF/jsp/produits/profil.jsp"/>
+                    </c:when>
+
                     <c:otherwise>
-                        <c:import url="/produits/liste" />
+                        <jsp:include page="/produits/liste" />
                     </c:otherwise>
                 </c:choose> 
-
-
                 
             </main>
         </div>

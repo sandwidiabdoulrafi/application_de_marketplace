@@ -83,6 +83,13 @@
                 <i class="fas fa-info-circle text-indigo-600"></i> Informations du Produit
             </h4>
 
+            <c:if test="${not empty produit.imageUrl}">
+                <div>
+                    <img src="${produit.imageUrl}" alt="${produit.nom}" class="w-32 h-32 object-cover rounded-lg shadow-md border border-gray-200"/>
+                </div>
+            </c:if>
+            
+
             <div class="grid grid-cols-2 gap-4 border-b border-blac-200 py-2">
                 <span class="font-semibold">ID:</span>
                 <span class="text-gray-700">#${produit.id}</span>
@@ -90,6 +97,14 @@
             <div class="grid grid-cols-2 gap-4 border-b border-gray-200 py-2">
                 <span class="font-semibold">Nom:</span>
                 <span class="text-gray-700">${produit.nom}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-4 border-b border-gray-200 py-2">
+                <span class="font-semibold">Catégorie:</span>
+                <span class="text-gray-700">${produit.categorie}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-4 border-b border-gray-200 py-2">
+                <span class="font-semibold">Description:</span>
+                <span class="text-gray-700">${produit.description}</span>
             </div>
             <div class="grid grid-cols-2 gap-4 border-b border-gray-200 py-2">
                 <span class="font-semibold">Prix d'achat:</span>

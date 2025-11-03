@@ -235,7 +235,7 @@
                                     </div>
                                 </td>
                             </tr>
-                        </c:forEach>
+                        </c:forEach>    
                     </tbody>
                 </table>
             </div>
@@ -274,7 +274,7 @@
 <script>
 function openDeleteModal(id, name) {
     document.getElementById('productName').textContent = name;
-    document.getElementById('deleteForm').action = '/produits/supprimer/' + id;
+    document.getElementById('deleteForm').action = 'produits/supprimer/' + id;
     const modal = document.getElementById('deleteModal');
     const content = document.getElementById('deleteModalContent');
     modal.classList.remove('hidden');

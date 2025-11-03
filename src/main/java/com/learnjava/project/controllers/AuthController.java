@@ -42,7 +42,19 @@ public class AuthController {
         
 
         session.setAttribute("utilisateurConnecte", user);
-        return "redirect:/marketplace/index?page=marketplace/catalogue";
+
+        if ("VENDEUR".equals(user.getRole())) {
+            return "redirect:/index";
+        }
+    
+        if ("ACHETEUR".equals(user.getRole())) {
+            return "redirect:/marketplace/index?page=marketplace/catalogue";
+        }
+    
+        // Si aucun rôle ne correspond
+        model.addAttribute("error", "Rôle utilisateur non reconnu");
+        return "auth/login";
+        
     }
 
     // Afficher le formulaire d'inscription

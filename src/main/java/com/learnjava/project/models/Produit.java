@@ -17,6 +17,7 @@ public class Produit {
     @NotBlank(message = "Le nom du produit est obligatoire")
     private String nom;
 
+    @NotNull(message = "La description du produit est obligatoire")
     private String description;
 
     @NotNull(message = "La quantité en stock est obligatoire")
@@ -35,7 +36,10 @@ public class Produit {
     @Min(value = 0, message = "Le seuil d'alerte ne peut pas être négatif")
     private Integer seuilAlerte;
 
+    @NotNull(message = "La categorie du produit est obligatoire")
     private String categorie;
+
+    
     private String imageUrl;
 
     // 🔗 Relation : chaque produit appartient à un vendeur

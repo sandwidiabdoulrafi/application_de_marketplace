@@ -75,6 +75,91 @@
                     </form:errors>
                 </div>
 
+
+                <form:textarea 
+                    path="description"
+                    id="description"
+                    rows="4"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors duration-200 text-gray-900"
+                    placeholder="Décrivez le produit..."
+                    required="true"></form:textarea>
+
+                <!-- Catégorie du produit -->
+                <div class="space-y-2">
+                    <label for="categorie" class="block text-sm font-semibold text-gray-700 flex items-center gap-2">
+                        <i class="fas fa-layer-group text-blue-500"></i>
+                        Catégorie
+                        <span class="text-red-500">*</span>
+                    </label>
+                    <form:select path="categorie" 
+                                id="categorie"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200">
+                        <form:option value="" label="-- Sélectionnez une catégorie --" />
+                        <form:option value="Informatique" label="Informatique" />
+                        <form:option value="Électroménager" label="Électroménager" />
+                        <form:option value="Bureautique" label="Bureautique" />
+                        <form:option value="Autre" label="Autre" />
+                    </form:select>
+                    <form:errors path="categorie" cssClass="text-red-500 text-sm flex items-center gap-1">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </form:errors>
+                </div>
+
+                <!-- Image du produit -->
+                <div class="space-y-2">
+                    <label for="image" class="block text-sm font-semibold text-gray-700 flex items-center gap-2">
+                        <i class="fas fa-image text-purple-500"></i>
+                        Image du produit
+                    </label>
+                
+                    <!-- Choix du mode -->
+                    <div class="flex items-center gap-6 mb-2">
+                        <label class="flex items-center gap-2 text-sm text-gray-700">
+                            <input type="radio" name="imageOption" value="upload" checked
+                                class="text-purple-500 focus:ring-purple-500" 
+                                onclick="toggleImageOption('upload')" />
+                            Upload local
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-gray-700">
+                            <input type="radio" name="imageOption" value="url"
+                                class="text-purple-500 focus:ring-purple-500"
+                                onclick="toggleImageOption('url')" />
+                            Lien HTTP
+                        </label>
+                    </div>
+                
+                    <!-- Upload local -->
+                    <div id="uploadSection">
+                        <input type="file" 
+                            id="imageFile" 
+                            name="imageFile"
+                            accept="image/*"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors duration-200" />
+                        <p class="text-xs text-gray-500">Formats acceptés : JPG, PNG, JPEG</p>
+                    </div>
+                
+                    <!-- Lien HTTP -->
+                    <div id="urlSection" style="display: none;">
+                        <form:input path="imageUrl"
+                                    id="imageUrl"
+                                    type="url"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors duration-200"
+                                    placeholder="https://exemple.com/image.jpg" />
+                        <p class="text-xs text-gray-500">Entrez l’URL complète de l’image (http ou https)</p>
+                    </div>
+                
+                    <form:errors path="imageUrl" cssClass="text-red-500 text-sm flex items-center gap-1">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </form:errors>
+                </div>
+
+            
+                <form:errors 
+                    path="description" 
+                    cssClass="text-red-500 text-sm flex items-center gap-1">
+                    <i class="fas fa-exclamation-circle"></i>
+                </form:errors>
+
                 <!-- Prix d'achat et Prix de vente -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <!-- Prix d'achat -->
@@ -205,11 +290,20 @@
 
 <!-- Script pour validation en temps réel -->
 <script>
+
+
+function toggleImageOption(option) {
+        document.getElementById('uploadSection').style.display = (option === 'upload') ? 'block' : 'none';
+
+        document.getElementById('urlSection').style.display = (option === 'url') ? 'block' : 'none';
+        
+    }
 document.addEventListener('DOMContentLoaded', function() {
     const prixAchatInput = document.getElementById('prixAchat');
     const prixVenteInput = document.getElementById('prixVente');
     const quantiteInput = document.getElementById('quantite');
     const seuilInput = document.getElementById('seuilAlerte');
+
 
     // Validation des prix
     [prixAchatInput, prixVenteInput].forEach(input => {
@@ -244,6 +338,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+
 
     // Validation du seuil d'alerte
     if (seuilInput) {

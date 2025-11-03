@@ -31,8 +31,11 @@
                     </div>
                 </c:if>
 
-                <form:form method="post" modelAttribute="produit" class="space-y-6">
-                    <!-- Champ ID caché -->
+                <form:form method="post" modelAttribute="produit" 
+                    action="${pageContext.request.contextPath}/produits/modifier"
+                    enctype="multipart/form-data"
+                    class="space-y-6">
+                         <!-- Champ ID caché -->
                     <form:hidden path="id"/>
 
                     <!-- Nom du produit -->
@@ -46,6 +49,53 @@
                                     placeholder="Ex: Ordinateur portable HP"
                                     required="true"/>
                         <form:errors path="nom" cssClass="text-red-500 text-sm mt-1 block"/>
+                    </div>
+                    <!-- Description -->
+                    <div>
+                        <label for="description" class="block font-medium mb-2">
+                            <i class="fas fa-align-left mr-1"></i> Description
+                        </label>
+                        <form:textarea path="description"
+                            id="description"
+                            rows="4"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                            placeholder="Décrivez le produit..."></form:textarea>
+                    </div>
+
+                    <!-- Catégorie -->
+                    <div>
+                        <label for="categorie" class="block font-medium mb-2">
+                            <i class="fas fa-layer-group mr-1"></i> Catégorie
+                        </label>
+                        <form:select path="categorie" id="categorie"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <form:option value="" label="-- Sélectionnez une catégorie --" />
+                            <form:option value="Informatique" label="Informatique" />
+                            <form:option value="Électroménager" label="Électroménager" />
+                            <form:option value="Bureautique" label="Bureautique" />
+                            <form:option value="Autre" label="Autre" />
+                        </form:select>
+                    </div>
+
+                    <!-- Image -->
+                    <div>
+                        <label for="imageUrl" class="block font-medium mb-2">
+                            <i class="fas fa-image mr-1"></i> Image du produit
+                        </label>
+                        <form:input path="imageUrl"
+                                    id="imageUrl"
+                                    type="url"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                    placeholder="https://exemple.com/image.jpg" />
+                        <p class="text-xs text-gray-500 mt-1">Entrez l’URL complète (http ou https)</p>
+
+                        <!-- Aperçu de l'image actuelle -->
+                        <c:if test="${not empty produit.imageUrl}">
+                            <div class="mt-4">
+                                <p class="text-gray-700 text-sm mb-2">Image actuelle :</p>
+                                <img src="${produit.imageUrl}" alt="Image du produit" class="w-32 h-32 object-cover rounded-lg shadow-md border border-gray-200">
+                            </div>
+                        </c:if>
                     </div>
 
                     <!-- Quantité -->

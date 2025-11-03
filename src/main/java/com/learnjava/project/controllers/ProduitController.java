@@ -15,181 +15,271 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.learnjava.project.models.Produit;
+import com.learnjava.project.models.Utilisateur;
 import com.learnjava.project.services.ProduitService;
+import com.learnjava.project.services.UtilisateurService;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/")
 public class ProduitController {
-    
-    @Autowired
-    private ProduitService produitService;
-    
-    // Page d'accueil
-    @GetMapping("/")
-    public String index() {
-        return "index"; // → /WEB-INF/jsp/index.jsp
-    }
-    
-    @GetMapping("/produits/liste")
-    public String listeProduits(Model model, 
-        @RequestParam(required = false) String search,
-        @RequestParam(required = false) Integer seuil) {
-            List<Produit> produits;
-            
-            if (search != null && !search.trim().isEmpty()) {
-                produits = produitService.searchProduitsByNom(search);
-                model.addAttribute("search", search);
-            } else if (seuil != null) {
-                produits = produitService.getProduitsEnRupture();
-                model.addAttribute("seuil", seuil);
-            } else {
-                produits = produitService.getAllProduits();
-            }
-            
-            model.addAttribute("produits", produits);
-            return "produits/liste"; // → /WEB-INF/jsp/produits/liste.jsp
-    }
-    
-    // Afficher la liste des produits pour modification (sans ID)
-    @GetMapping("/produits/modifier")
-    public String afficherListeModification(Model model, @RequestParam(required = false) Long id) {
-        if (id != null) {
-            // Si un ID est fourni, afficher le formulaire de modification
-            Optional<Produit> produit = produitService.getProduitById(id);
-            if (produit.isPresent()) {
-                model.addAttribute("produit", produit.get());
-                return "produits/modifier"; // → /WEB-INF/jsp/produits/modifier.jsp
-            } else {
-                return "redirect:/produits/liste";
-            }
-        } else {
-            // Si aucun ID, afficher la liste des produits
-            List<Produit> produits = produitService.getAllProduits();
-            model.addAttribute("produits", produits);
-            return "produits/modifier"; // → /WEB-INF/jsp/produits/modifier.jsp
-        }
-    }
 
     private static final Logger logger = LoggerFactory.getLogger(ProduitController.class);
 
-    @GetMapping("/produits/alerte")
-    public String afficheAlertPage(Model model) {
-        List<Produit> produitsEnAlerte = produitService.getProduitsEnRupture();
+    @Autowired
+    private ProduitService produitService;
 
+    @Autowired
+    private UtilisateurService utilisateurService;
 
-        logger.info("Nombre de produits en alerte : {}", produitsEnAlerte.size());
-        logger.debug("Produits en alerte : {}", produitsEnAlerte);
-        
-        if (!produitsEnAlerte.isEmpty()) {
-            // Si des produits sont en alerte, on les affiche
-            model.addAttribute("produits", produitsEnAlerte);
+    // 🏠Page d'accueil
+    @GetMapping("/index")
+    public String index(HttpSession session) {
+        Utilisateur vendeur = (Utilisateur) session.getAttribute("utilisateurConnecte");
+        if (vendeur == null) return "redirect:/login";
+        return "index";
+    }
+    
+
+    // Liste des produits 
+    @GetMapping("/produits/liste")
+    public String listeProduits(Model model, HttpSession session,
+                                @RequestParam(required = false) String search,
+                                @RequestParam(required = false) Integer seuil) {
+
+        Utilisateur vendeur = (Utilisateur) session.getAttribute("utilisateurConnecte");
+        if (vendeur == null) return "redirect:/login";
+
+        List<Produit> produits;
+
+        if (search != null && !search.trim().isEmpty()) {
+            produits = produitService.searchProduitsByVendeurAndNom(vendeur.getId(), search);
+            model.addAttribute("search", search);
+        } else if (seuil != null) {
+            produits = produitService.getProduitsEnRuptureByVendeur(vendeur.getId());
+            model.addAttribute("seuil", seuil);
         } else {
-            // Si aucun produit en alerte, on affiche un message
-            model.addAttribute("errorMessage", "Aucun produit en alerte.");
+            produits = produitService.getProduitsByVendeur(vendeur.getId());
         }
 
+        model.addAttribute("produits", produits);
+        return "produits/liste";
+    }
+
+    // Produits en alerte
+    @GetMapping("/produits/alerte")
+    public String afficheAlertPage(Model model, HttpSession session) {
+        Utilisateur vendeur = (Utilisateur) session.getAttribute("utilisateurConnecte");
+        if (vendeur == null) return "redirect:/login";
+
+        List<Produit> produitsEnAlerte = produitService.getProduitsEnAlerteByVendeur(vendeur.getId());
+        if (produitsEnAlerte.isEmpty()) {
             model.addAttribute("errorMessage", "Aucun produit en alerte.");
-            logger.warn("Aucun produit en alerte trouvé.");
-        
+        } else {
+            model.addAttribute("produits", produitsEnAlerte);
+        }
+
         return "produits/alerte";
     }
 
-
-    // Afficher la liste des produits (mapping alternatif)
-    @GetMapping("/produits")
-    public String redirectToListe() {
-        return "redirect:/produits/liste";
-    }
-    
-    // Afficher le formulaire d'ajout
+    // ➕ Formulaire d’ajout
     @GetMapping("/produits/ajouter")
     public String afficherFormulaireAjout(Model model) {
         model.addAttribute("produit", new Produit());
-        return "produits/ajouter"; // → /WEB-INF/jsp/produits/ajouter.jsp
+        return "produits/ajouter";
     }
-    
-    // Traiter l'ajout d'un produit
+
     @PostMapping("/produits/ajouter")
-    public String ajouterProduit(@Valid @ModelAttribute Produit produit, BindingResult result, Model model, RedirectAttributes redirectAttributes) {
+    public String ajouterProduit(
+            @Valid @ModelAttribute Produit produit,
+            BindingResult result,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+            @RequestParam(value = "imageOption", required = false) String imageOption,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
         if (result.hasErrors()) {
-            return "redirect:/?page=produits/ajouter";
+            redirectAttributes.addFlashAttribute("errorMessage", "Formulaire invalide");
+            return "redirect:/?page=/produits/ajouter";
         }
-        
+
+        Utilisateur vendeur = (Utilisateur) session.getAttribute("utilisateurConnecte");
+        if (vendeur == null) return "redirect:/login";
+
         try {
-            produitService.saveProduit(produit);
-            redirectAttributes.addFlashAttribute("successMessage", 
-                "Produit '" + produit.getNom() + "' ajouté avec succès!");
-            model.addAttribute("produit", new Produit()); 
+            // Gestion de l'image
+            if ("upload".equals(imageOption) && imageFile != null && !imageFile.isEmpty()) {
+                
+                produit.setImageUrl(imageFile.getOriginalFilename());
+                
+            } else if ("url".equals(imageOption) && produit.getImageUrl() != null) {
+                produit.setImageUrl(imageOption);
+            }
+
+            produitService.saveProduitForVendeur(produit, vendeur);
+
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Produit '" + produit.getNom() + "' ajouté avec succès !");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", 
-                "Erreur lors de l'ajout du produit : " + e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Erreur lors de l’ajout du produit : " + e.getMessage());
         }
-        
-        return "redirect:/?page=produits/ajouter";
+
+        return "redirect:/?page=/produits/ajouter";
     }
 
-    // Traiter la modification d'un produit
+
+
+    // ✏️ Formulaire de modification
+    @GetMapping("/produits/modifier/{id}")
+    public String afficherFormulaireModification(@PathVariable Long id, Model model, HttpSession session) {
+        Utilisateur vendeur = (Utilisateur) session.getAttribute("utilisateurConnecte");
+        if (vendeur == null) return "redirect:/login";
+
+        Optional<Produit> produitOpt = produitService.getProduitById(id);
+        if (produitOpt.isEmpty() || !produitOpt.get().getVendeur().getId().equals(vendeur.getId())) {
+            return "redirect:/produits/liste";
+        }
+
+        model.addAttribute("produit", produitOpt.get());
+        return "produits/modifier";
+    }
+
     @PostMapping("/produits/modifier")
-    public String traiterModificationProduit(@Valid @ModelAttribute Produit produit, BindingResult result, RedirectAttributes redirectAttributes) {
+    public String modifierProduit(@Valid @ModelAttribute Produit produit, BindingResult result,
+                                HttpSession session, Model model, RedirectAttributes redirectAttributes) {
+
+        Utilisateur vendeur = (Utilisateur) session.getAttribute("utilisateurConnecte");
+        if (vendeur == null) return "redirect:/login";
 
         if (result.hasErrors()) {
-            return "redirect:/produits/modifier?id=" + produit.getId();
+            // On renvoie directement la vue du formulaire avec les erreurs
+            model.addAttribute("produit", produit);
+            return "produits/modifier"; // <-- ne pas rediriger
         }
-        
-        try {
-            produitService.saveProduit(produit);
-            redirectAttributes.addFlashAttribute("successMessage", 
-                "Produit '" + produit.getNom() + "' modifié avec succès!");
-                return "redirect:/produits/liste";
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", 
-                "Erreur lors de la modification : " + e.getMessage());
-        }
-        
-        return "redirect:/produits/liste";
+
+        produitService.updateProduit(produit.getId(), produit, vendeur);
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Produit '" + produit.getNom() + "' modifié avec succès !");
+        return "redirect:/index?page=produits/liste"; // redirection uniquement après succès
     }
-    
-    // Supprimer un produit
+
+
+    // ❌ Suppression d’un produit
     @PostMapping("/produits/supprimer/{id}")
-    public String supprimerProduit(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        try {
-            Optional<Produit> produit = produitService.getProduitById(id);
-            produitService.deleteProduit(id);
-            
-            String nomProduit = produit.isPresent() ? produit.get().getNom() : "le produit";
-            redirectAttributes.addFlashAttribute("successMessage", 
-                "Produit '" + nomProduit + "' supprimé avec succès!");
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", 
-                "Erreur lors de la suppression : " + e.getMessage());
+    public String supprimerProduit(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
+        Utilisateur vendeur = (Utilisateur) session.getAttribute("utilisateurConnecte");
+        if (vendeur == null) return "redirect:/login";
+
+        Optional<Produit> produit = produitService.getProduitById(id);
+        if (produit.isPresent() && produit.get().getVendeur().getId().equals(vendeur.getId())) {
+            produitService.deleteProduit(id, vendeur);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Produit '" + produit.get().getNom() + "' supprimé avec succès !");
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Produit introuvable ou non autorisé.");
         }
-        
-        return "redirect:/?page=produits/liste";
+
+        return "redirect:/index?page=produits/liste";
     }
 
+    // 🔍 Détails d’un produit
+    @GetMapping("/produits/details/{id}")
+    public String voirProduit(@PathVariable Long id, Model model, HttpSession session) {
+        Utilisateur vendeur = (Utilisateur) session.getAttribute("utilisateurConnecte");
+        if (vendeur == null) return "redirect:/login";
 
-
-
-
-    
-
-    // Afficher les détails d'un produit 
-    @GetMapping("/produits/details")
-    public String voirProduit(@RequestParam Long id, Model model) {
         Optional<Produit> produit = produitService.getProduitById(id);
-        
-        if (produit.isPresent()) {
+        if (produit.isPresent() && produit.get().getVendeur().getId().equals(vendeur.getId())) {
             model.addAttribute("produit", produit.get());
         } else {
-            model.addAttribute("errorMessage", "Produit introuvable");
+            model.addAttribute("errorMessage", "Produit introuvable ou accès refusé.");
         }
-        
-        return "produits/details"; // → /WEB-INF/jsp/produits/details.jsp
+
+        return "produits/details";
     }
 
+
+
+
+
+
+
+
+    //profil
+
+
+        // ➤ Afficher la page profil
+        @GetMapping("/profil")
+        public String showProfile(Model model, HttpSession session) {
+            Utilisateur user = (Utilisateur) session.getAttribute("utilisateurConnecte");
+            if (user == null) {
+                return "redirect:/login";
+            }
+    
+            model.addAttribute("user", user);
+            return "profil"; // ton JSP: /WEB-INF/jsp/profil.jsp
+        }
+    
+        // ➤ Mettre à jour les informations personnelles
+        @PostMapping("/profil/update")
+        public String updateProfile(
+                RedirectAttributes redirectAttributes,
+                @RequestParam String nom,
+                @RequestParam String prenom,
+                @RequestParam String email,
+                HttpSession session,
+                Model model) {
+    
+            Utilisateur user = (Utilisateur) session.getAttribute("utilisateurConnecte");
+            if (user == null) {
+                return "redirect:/login";
+            }
+    
+            user.setNom(nom);
+            user.setPrenom(prenom);
+            user.setEmail(email);
+            utilisateurService.save(user);
+    
+            session.setAttribute("utilisateurConnecte", user);
+            model.addAttribute("success", "Profil mis à jour avec succès !");
+            model.addAttribute("user", user);
+    
+            redirectAttributes.addFlashAttribute("success", "Profil mis à jour avec succès !");
+    return "redirect:/index?page=produits/profil";
+        }
+    
+        // ➤ Changer le mot de passe
+        @PostMapping("/profil/change-password")
+        public String changePassword(
+                @RequestParam String oldPassword,
+                @RequestParam String newPassword,
+                @RequestParam String confirmPassword,
+                HttpSession session,
+                Model model) {
+    
+            Utilisateur user = (Utilisateur) session.getAttribute("utilisateurConnecte");
+            if (user == null) {
+                return "redirect:/login";
+            }
+    
+            if (!newPassword.equals(confirmPassword)) {
+                model.addAttribute("error", "Les mots de passe ne correspondent pas.");
+            } else if (newPassword.length() < 6) {
+                model.addAttribute("error", "Le nouveau mot de passe doit contenir au moins 6 caractères.");
+            } else if (utilisateurService.changePassword(user, oldPassword, newPassword)) {
+                model.addAttribute("success", "Mot de passe changé avec succès !");
+            } else {
+                model.addAttribute("error", "Ancien mot de passe incorrect.");
+            }
+    
+            model.addAttribute("user", user);
+            return "redirect:/index?page=produits/profil";
+        }
 }
